@@ -922,7 +922,7 @@
             ENDINGS: 0/4
           </button>
           <span class="text-slate-400">
-            v0.0.1-alpha ｜ <button type="button" onclick="openUpdateLogOverlay()" class="underline hover:text-sky-300 cursor-pointer">更新日誌</button>
+            v0.0.2-alpha ｜ <button type="button" onclick="openUpdateLogOverlay()" class="underline hover:text-sky-300 cursor-pointer">更新日誌</button>
           </span>
         </div>
 
@@ -1196,11 +1196,22 @@
 
       <div class="rounded-lg border border-amber-400/70 bg-amber-950/35 p-3.5 space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-amber-200">v0.0.1-alpha 22/12/2026</span>
+          <span class="font-bold text-amber-200">v0.0.2-alpha 23/12/2026</span>
           <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-bold">最新版本</span>
         </div>
         <ul class="list-disc pl-4 space-y-1 text-amber-100/90">
-          <li>第一個可供測試的版本，亦係第一個上 GitHub 嘅版本。</li>
+          <li>調整部分線索碎片位置，分散至不同舊檔案。</li>
+          <li>新增名冊及通告修訂痕跡顯示。</li>
+          <li>調整結局圖鑑顯示內容。</li>
+          <li>新增內部調查報告附件二查閱提示。</li>
+        </ul>
+      </div>
+      <div class="rounded-lg border border-slate-700 bg-slate-950/60 p-3.5 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-slate-200">v0.0.1-alpha 22/12/2026</span>
+        </div>
+        <ul class="list-disc pl-4 space-y-1 text-slate-300">
+          <li>第一個上 GitHub 的版本。</li>
           <li>核心調查流程初步實裝。</li>
         </ul>
       </div>
@@ -1308,7 +1319,7 @@
         id: 'true',
         title: '前任校長備份與錨點',
         tag: '錨點核對',
-        desc: '錨點核對完成，原始核簽有效。合規率已歸零，名冊按存檔還原並封存。校長室查無此人——合規來源並非人員，係借校長之名運作嘅同化節點。但名冊最後一行，仍然係黃。'
+        desc: '錨點核對完成，原始核簽有效。合規率已歸零，名冊按存檔還原並封存。校長室查無此人——合規來源並非人員，係借校長之名運作嘅同化節點。但名冊最後一行，仍然係黃。完整經過已解封：去新內聯網文件櫃，開《內部調查報告》最底「附件二：異常實體報告」。'
       }
     };
 
@@ -1373,7 +1384,7 @@
       { id: 'hint', staff: 'CHOW-VP', date: '12月13日', title: '周副校 · 提提你',
         body: '如果你卡住，記住次序：名冊同通告先，會議同交接後，終端最後。投訴渠道嗰啲嘢唔好亂試，試得多會留痕。合規率唔係越高越好，亦唔係越低越安全——睇你想行邊條路。—— 周sir' },
       { id: 'anchor', staff: 'ANCHOR', date: '12月18日', title: '周副校 · 最後核對',
-        body: '四個結果你都見過晒。舊備份入面仲有一個錨點，編號同前綴喺底層日誌嘅殘留字跡度。如果你決定用，唔好喺終端打——覆返呢封訊息，將完整指令寫俾我，我親自核簽。記住，錨點只可以用一次。—— 周sir' }
+        body: '四個結果你都見過晒。舊備份入面仲有一個錨點，指令俾人拆散封存：前綴首段同節點編號喺底層日誌殘留字跡度，中段碎片喺另一份舊檔案度，唔好淨係睇一處，拼齊先算完整。如果你決定用，唔好喺終端打——覆返呢封訊息，將完整指令寫俾我，我親自核簽。記住，錨點只可以用一次。—— 周sir' }
     ];
 
     const state = {
@@ -1695,7 +1706,9 @@
       appendTerminalLog(feedback, '你：' + text, 'text-stone-400');
       const upper = text.toUpperCase().replace(/\s+/g, '');
       if (!(upper.includes('ANCHOR-2627') || upper.includes('ANCHOR2627'))) {
-        appendTerminalLog(feedback, '周副校：唔係呢個。睇清楚底層日誌殘留字跡嘅前綴同節點編號，拼完整先覆我。', 'text-amber-200');
+        appendTerminalLog(feedback, (upper.includes('ANCH') && upper.includes('2627'))
+          ? '周副校：前綴未完整，仲欠中段碎片。唔好淨係睇底層日誌，去其他舊檔案搵殘留字跡，拼齊先覆我。'
+          : '周副校：唔係呢個。指令碎片散落唔同舊檔案，前綴首段、節點編號同中段要分開搵，拼完整先覆我。', 'text-amber-200');
         input.value = '';
         return;
       }
@@ -1784,7 +1797,7 @@
         return;
       }
 
-      appendTerminalLog(feedback, upper.includes('RESTORE') ? '前綴獲確認，節點編號不符。請核對核簽編號。' : (upper.includes('SYNC')||upper.includes('MERGE') ? '同步指令格式未獲確認。請核對錯誤代碼後綴。' : (upper.includes('ANCHOR') ? '錨點前綴獲確認，編號不符。' : '指令未獲確認。請核對檔案碎片後再輸入。')), 'text-stone-400');
+      appendTerminalLog(feedback, upper.includes('RESTORE') ? '前綴獲確認，節點編號不符。請核對核簽編號。' : (upper.includes('SYNC')||upper.includes('MERGE') ? '同步指令格式未獲確認。請核對錯誤代碼後綴。' : (upper.includes('ANCHOR') ? '錨點前綴獲確認，編號不符。' : ((upper.includes('ANCH') && upper.includes('2627')) ? '前綴未完整：中段碎片喺其他舊檔案，拼齊先再試。' : '指令未獲確認。請核對檔案碎片後再輸入。') )), 'text-stone-400');
       input.value = '';
     }
 
@@ -2139,7 +2152,11 @@
       }
 
       if (trueBanner) {
-        trueBanner.classList.toggle('hidden', false); trueBanner.textContent = unlocked.includes('true') ? 'TRUE ENDING 已達成' : (['balanced','compliance','bad','crash'].every(id=>unlocked.includes(id)) ? '方向：返去睇周sir最後一封訊息，指令喺底層日誌殘留字跡。' : 'TRUE ENDING 未解鎖');
+        const baseCount = baseFour.filter(id=>unlocked.includes(id)).length;
+        if (unlocked.includes('true')) { trueBanner.classList.toggle('hidden', false); trueBanner.textContent = 'TRUE ENDING 已達成（普通結局 4/4）。完整經過：新內聯網文件櫃《內部調查報告》附件二。'; }
+        else if (baseCount >= 4) { trueBanner.classList.toggle('hidden', false); trueBanner.textContent = '方向：普通結局 4/4 已齊，返去睇周sir最後一封訊息；指令碎片散落唔同舊檔案，拼齊先回覆。'; }
+        else if (baseCount >= 3) { trueBanner.classList.toggle('hidden', false); trueBanner.textContent = '……名冊最後一行，仲未對完。集齊四個結局之後，或者仲有嘢未完。'; }
+        else { trueBanner.classList.toggle('hidden', true); }
       }
 
       const overlay = document.getElementById('galleryOverlay');
@@ -2282,7 +2299,7 @@
 
       if (action === 'true') {
         // b31：真結局改由舊終端輸入 ANCHOR-2627 觸發，唔再撳掣即開
-        state.lastEndingActionMsg = '錨點指令前綴：ANCH…／節點編號：2627';
+        state.lastEndingActionMsg = '錨點指令前綴首段：ANCH…／節點編號：2627（中段碎片喺另一份舊檔案）';
         renderSubpage();
       }
     }
@@ -2347,7 +2364,7 @@
           ` : ''}
           ${canShowTrue ? `
             <div class="rounded border border-amber-400/60 bg-amber-950/40 px-3 py-2 text-[11px] text-amber-200">
-              殘留字跡：錨點指令前綴：ANCH…／節點編號：2627
+              殘留字跡：錨點指令前綴首段：ANCH…／節點編號：2627（中段碎片另存其他舊檔案）
             </div>
           ` : ''}
         </div>
@@ -3443,6 +3460,25 @@
         .replace(/"/g, '&quot;');
     }
 
+    // b73：文字篡改痕跡（少少，唔閃唔震）——跟合規率分級，越高改得越明顯
+    function tamperTraceHtml(context) {
+      const rate = Number(state.complianceRate) || 0;
+      if (rate < 35) return '';
+      if (context === 'notice') {
+        return rate >= 60
+          ? '<div data-searchitem="通告修訂 同步後修訂 黃同學" class="text-sm border-b border-slate-100 pb-2 text-slate-500"><span class="text-xs">修訂</span> <s>各位同學</s> 各位黃同學（此紀錄已於同步後修訂）</div>'
+          : '<div data-searchitem="通告修訂 同步後修訂" class="text-sm border-b border-slate-100 pb-2 text-slate-500"><span class="text-xs">修訂</span> 部分通告字眼已於同步後修訂，原文待核。</div>';
+      }
+      if (context === 'roster') {
+        return rate >= 60
+          ? '<div class="rounded-lg border border-red-700/50 bg-red-950/30 text-red-200 px-3.5 py-2.5 text-xs">修訂痕跡：<s>陳老師</s> 黃陳老師、<s>林老師</s> 黃林老師、<s>吳老師</s> 黃吳老師（此名冊已於同步後修訂）</div>'
+          : '<div class="rounded-lg border border-amber-700/50 bg-amber-950/30 text-amber-200 px-3.5 py-2.5 text-xs">修訂痕跡：個別姓氏紀錄已於同步後修訂，原文待核。</div>';
+      }
+      return rate >= 60
+        ? '<div class="rounded-lg border border-red-900/50 bg-zinc-950/80 text-red-300/90 px-3.5 py-2.5 text-[11px] font-mono">對照新名冊：<s>陳</s>黃、<s>林</s>黃、<s>吳</s>黃——同步修訂痕跡持續擴散。</div>'
+        : '<div class="rounded-lg border border-red-900/50 bg-zinc-950/80 text-red-300/80 px-3.5 py-2.5 text-[11px] font-mono">對照新名冊：個別姓氏已有同步修訂痕跡。</div>';
+    }
+
     function render() {
       closeCustomNumpad();
       closePublicMenuDrawer();
@@ -3759,6 +3795,7 @@
           <div data-searchitem="12月18日 聖誕聯歡會安排" class="text-sm border-b border-slate-100 pb-2"><span class="text-xs text-slate-500">12月18日</span> 聖誕聯歡會安排</div>
           <div data-searchitem="12月15日 圖書館假期開放時間" class="text-sm border-b border-slate-100 pb-2"><span class="text-xs text-slate-500">12月15日</span> 圖書館假期開放時間</div>
           <div data-searchitem="12月16日 校長的話 黃同學 黃校長" class="text-sm border-b border-slate-100 pb-2"><span class="text-xs text-slate-500">12月16日</span> 校長的話：聖誕將至，祝各位黃同學假期愉快，考試順利。黃校長</div>
+          ${tamperTraceHtml('notice')}
           <div data-searchitem="12月10日 冬季校服指引" class="text-sm border-b border-slate-100 pb-2"><span class="text-xs text-slate-500">12月10日</span> 冬季校服指引</div>
           <div data-searchitem="12月09日 校務行政 旁聽 黃校長 5C" class="text-sm border-b border-slate-100 pb-2"><span class="text-xs text-slate-500">12月09日</span> 校務行政（旁聽）安排 · 黃校長<span class="text-xs text-slate-500">（5C 全班）</span></div>
           <div data-searchitem="12月09日 周副校 備份核對委託 站內訊息" class="text-sm border-b border-slate-100 pb-2"><span class="text-xs text-slate-500">12月09日</span> 周副校備份核對委託（見首頁站內訊息）</div>
@@ -3912,7 +3949,7 @@
                   備註：黃副校、王助校帳號曾被系統覆寫，原姓氏待查。<br>節點層級：校長室（頂層）＞黃姓管理層＞王姓中層＞其他姓氏。周副校紀錄多次覆寫失敗——能自行核對原始紀錄者，覆寫成功率明顯較低。
                 </div>
                 <div class="rounded-lg border border-stone-700 bg-stone-950/80 text-stone-400 px-3.5 py-2.5 text-[11px] font-mono">
-                  殘留字跡：舊終端還原指令格式：RESTORE-（後接核簽編號）
+                  殘留字跡：舊終端還原指令格式：RESTORE-（RESTORE 即「還原」，後接核簽編號）
                 </div>
               </div>
             `;
@@ -3944,6 +3981,7 @@
                 <div class="rounded-lg border border-stone-700 bg-stone-950/80 text-stone-400 px-3.5 py-2.5 text-[11px]">
                   舊個案備註：學生經投訴渠道要求覆寫校長權限，系統警告三次後移除其名冊紀錄。
                 </div>
+                ${tamperTraceHtml('legacy')}
                 <div id="legStaffLiveLine" class="rounded-lg border border-red-900/50 bg-zinc-950/80 text-red-300/90 px-3.5 py-2.5 text-[11px] font-mono">名冊同步中…</div>
                 <script>setTimeout(function(){var e=document.getElementById('legStaffLiveLine');if(e)e.textContent='名冊同步完成：新增一項黃姓紀錄（剛剛）';},2500);<\/script>
               </div>
@@ -3959,7 +3997,8 @@
                   <p>底層備註：周副校曾明確反對，但紀錄被系統改寫成「無異議」。</p>
                   <p>手寫補註（周）：校長室歷次會議均無人出席，決議卻自行生成。校長本人，我從未見過。</p>
                   <p class="text-amber-300">附件備註：周副校核簽密碼沿用 2626，請勿外泄。手寫補註：成間學校好似一個巢，校長室係巢心，但巢心入面冇人。亂碼移位數：向前推三位。</p>
-                  <p class="text-stone-400 font-mono text-[11px]">殘留字跡：還原指令後半即核簽編號，格式 RESTORE-XXXX</p>
+                  <p class="text-stone-400 font-mono text-[11px]">殘留字跡：還原指令（RESTORE，即「還原」）後半即核簽編號，格式 RESTORE-XXXX</p>
+                  <p class="text-amber-200/90 font-mono text-[11px]">殘留字跡：…OR…（錨點指令中段，檔案損毀；前綴分段封存，須與其他舊檔案碎片拼合）</p>
                   <p class="text-xs">出席簽署：王志強（助理校長）／周副校</p>
                 </div>
               </div>
@@ -3977,7 +4016,7 @@
                 <div class="rounded border border-red-900/60 bg-red-950/35 p-3 text-xs text-amber-300">
                   交接附註：王助校帳號重設為出廠預設：四個零。
                 </div>
-                <p class="text-[11px] text-stone-400">舊終端對應指令：SYNC_OVERWRITE_0x09（別名 MERGE-0009）</p>
+                <p class="text-[11px] text-stone-400">舊終端對應指令：SYNC_OVERWRITE_0x09（SYNC 即「同步」、OVERWRITE 即「覆寫」；別名 MERGE-0009）</p>
                 <p class="text-xs text-zinc-400">交接簽署：王志強（助理校長）／周副校（見證）</p>
               </div>
               ${renderHandoverTerminal()}
@@ -3995,7 +4034,7 @@
                   <li>前任校長後門備份：存在未封存之校務快照。</li>
                   <li>周副校原始人事紀錄：保留反對合規改姓之簽署副本。</li>
                   <li>錨點檔案標記：已確認三組管理層核簽憑證與人事紀錄對照表完整。</li>
-                  <li>同步覆寫佇列：SYNC_OVERWRITE_0x09 待王助校於交接終端確認，執行後新舊系統將強制合併。</li>
+                  <li>同步覆寫佇列：SYNC_OVERWRITE_0x09（同步覆寫）待王助校於交接終端確認，執行後新舊系統將強制合併。</li>
                   <li class="text-red-300">查詢已記錄：本頁瀏覽已被校長室節點標記。</li>
                   <li>舊系統限制：名冊格式固定、無合規同步功能，校長室節點未能經舊校網擴散，故推動遷移。</li>
                   <li>前任校長 AI 殘留：偵測到舊校長預留之核簽程序，疑似預感被取代而事先防備。</li>
@@ -4022,6 +4061,7 @@
               <div class="pt-2 border-t border-slate-800/80 text-xs text-slate-400 space-y-1">
                 <p>備註：舊系統通告存檔僅作歷史對照。</p>
                 <p class="text-amber-300/90">系統附註：黃副校帳號為方便自動登入，已預設為四位相同數字。</p>
+                ${state.complianceRate>=35 ? '<p class="text-red-300/80">修訂痕跡：本通告個別字眼已於同步後修訂' + (state.complianceRate>=60 ? '（<s>同學</s> 黃同學）' : '') + '，原文待核。</p>' : ''}
               </div>
             </div>
           `;
@@ -4061,6 +4101,7 @@
                   <span class="text-xs text-slate-400">${escapeHtml(t.hint)}</span>
                 </div>
               `).join('')}
+              ${tamperTraceHtml('roster')}
               <div class="rounded-lg border border-amber-700/50 bg-amber-950/30 text-amber-200 px-3.5 py-2.5 text-xs">
                 權限不足，未能顯示更多教職員。
               </div>
@@ -4162,7 +4203,7 @@
               <p class="text-xs text-slate-300 pt-1 border-t border-slate-800/80">
                 備註：黃、王為本校大姓，統一姓氏有助行政效率。
               </p>
-              <p class="text-[11px] text-slate-400">備註：同步程序經姓氏更正申請啟動；合規率未達 60% 門檻者，申請不予受理。來源包括：姓氏表、舊系統文件、行政帳戶查閱管理層架構及舊會議紀錄、投訴渠道敏感詞、黃副校批核。原始名冊還原須先經舊校網投訴渠道以周副校身分提交「核簽」查詢。前任校長錨點檔案另行封存，指令前綴與節點編號見底層日誌殘留字跡。</p>
+              <p class="text-[11px] text-slate-400">備註：同步程序經姓氏更正申請啟動；合規率未達 60% 門檻者，申請不予受理。來源包括：姓氏表、舊系統文件、行政帳戶查閱管理層架構及舊會議紀錄、投訴渠道敏感詞、黃副校批核。原始名冊還原須先經舊校網投訴渠道以周副校身分提交「核簽」查詢。前任校長錨點檔案另行封存，指令英文前綴分段散落舊檔案：首段與節點編號見底層日誌殘留字跡，中段見舊會議紀錄殘留字跡，須自行拼合，唔好靠估英文全字。</p>
               <details class="text-[11px] text-slate-400"><summary class="cursor-pointer text-sky-300">核對個案紀錄（撳開展開）</summary><p class="pt-1">個案紀錄：曾有學生經公開校網投訴渠道多次要求「覆寫校長權限」，有關帳號紀錄其後未能於名冊查獲。校方提醒：越權查詢將被記錄。</p></details>
               <div class="rounded border border-slate-800 bg-slate-900/70 p-3 text-[11px] text-slate-300 space-y-1">
                 <div class="font-semibold text-sky-300">合規來源核對清單（門檻 60%）</div>
